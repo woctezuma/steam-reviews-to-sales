@@ -1,17 +1,19 @@
 import json
+import tempfile
 import time
+from pathlib import Path
 
 from utils.data_utils import load_app_ids
 from utils.reviews_utils import download_review_stats
 
 
-def get_ouput_fname():
-    return "data/review_stats.json"
+def get_output_fname():
+    return str(Path(__file__).resolve().parent / "data" / "review_stats.json")
 
 
 def load_output_dict():
     try:
-        with open(get_ouput_fname()) as f:
+        with open(get_output_fname(), encoding="utf-8") as f:
             data = json.load(f)
     except FileNotFoundError:
         data = {}
@@ -20,8 +22,26 @@ def load_output_dict():
 
 
 def write_output_dict(data):
-    with open(get_ouput_fname(), "w") as f:
-        json.dump(data, f)
+    output_path = Path(get_output_fname())
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = None
+
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=output_path.parent,
+            prefix=f"{output_path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as f:
+            temp_path = Path(f.name)
+            json.dump(data, f)
+
+        temp_path.replace(output_path)
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
 
     return
 
@@ -51,7 +71,7 @@ def download_data(app_ids, verbose=True):
     data = load_output_dict()
     processed_app_ids = [int(app_id) for app_id in data]
 
-    unprocessed_app_ids = set(app_ids).difference(processed_app_ids)
+    unprocessed_app_ids = sorted(set(app_ids).difference(processed_app_ids))
 
     rate_limits = get_rate_limits()
     save_every = 15

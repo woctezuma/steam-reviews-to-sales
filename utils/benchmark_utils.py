@@ -8,6 +8,24 @@ from scipy.optimize import least_squares
 from sklearn import linear_model, svm
 
 
+class PWLModel:
+    def __init__(self, curve, apply_log_to_input=False, apply_log_to_target=False):
+        self.curve = curve
+        self.apply_log_to_input = apply_log_to_input
+        self.apply_log_to_target = apply_log_to_target
+
+    def predict(self, X):
+        X_array = np.asarray(X)
+        if self.apply_log_to_input:
+            X_array = np.log1p(X_array)
+
+        predictions = self.curve.predict(X_array)
+        if self.apply_log_to_target:
+            predictions = np.expm1(predictions)
+
+        return np.asarray(predictions).reshape(-1)
+
+
 def describe_pwlfit(curve):
     print("Knots:")
     print(curve)
@@ -158,4 +176,8 @@ def benchmark_models(
     ax.legend()
     plt.show()
 
-    return curve
+    return PWLModel(
+        curve,
+        apply_log_to_input=apply_log_to_input,
+        apply_log_to_target=apply_log_to_target,
+    )

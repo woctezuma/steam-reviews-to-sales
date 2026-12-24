@@ -1,8 +1,13 @@
 import csv
+from pathlib import Path
 
 
 def get_input_fname():
-    return "data/games_achievements_players_2018-07-01.csv"
+    return str(
+        Path(__file__).resolve().parent.parent
+        / "data"
+        / "games_achievements_players_2018-07-01.csv"
+    )
 
 
 def load_input_data(fname=None, skip_header=True):
@@ -45,8 +50,7 @@ def load_app_ids(data=None, fname=None, verbose=True):
 
 
 def main():
-    parent_folder = "../"
-    fname = parent_folder + get_input_fname()
+    fname = get_input_fname()
     data = load_input_data(fname, skip_header=True)
     app_ids = load_app_ids(data)
 

@@ -29,6 +29,7 @@ def run_1d_fit(
     features=None,
     target_name=None,
     verbose=True,
+    test_df=None,
 ):
     ## Single feature
     if features is None:
@@ -40,6 +41,13 @@ def run_1d_fit(
     X = df[features]
     y = df[target_name]
 
+    if test_df is None:
+        X_test = None
+        y_test = None
+    else:
+        X_test = test_df[features]
+        y_test = test_df[target_name]
+
     model = fit_linear_model(
         X,
         y,
@@ -50,6 +58,9 @@ def run_1d_fit(
         apply_ransac=apply_ransac,
         apply_mapie=apply_mapie,
         apply_log_to_target=apply_log_to_target,
+        apply_log_to_input=apply_log_to_input,
+        X_test=X_test,
+        y_test=y_test,
     )
     check_test_apps(model, features)
 
@@ -86,6 +97,7 @@ def run_2d_fit(
     features=None,
     target_name=None,
     verbose=True,
+    test_df=None,
 ):
     ## Two features
     if features is None:
@@ -96,6 +108,13 @@ def run_2d_fit(
 
     X = df[features]
     y = df[target_name]
+
+    if test_df is None:
+        X_test = None
+        y_test = None
+    else:
+        X_test = test_df[features]
+        y_test = test_df[target_name]
 
     if verbose:
         pairplot_features(df, log_plot=True)
@@ -110,6 +129,8 @@ def run_2d_fit(
         apply_ransac=apply_ransac,
         apply_mapie=apply_mapie,
         apply_log_to_target=apply_log_to_target,
+        X_test=X_test,
+        y_test=y_test,
     )
     check_test_apps(model, features)
 
@@ -127,6 +148,7 @@ def run_1d_fit_to_chance(
     apply_mapie=False,
     chance_target="review_chance",
     verbose=True,
+    test_df=None,
 ):
     ## Single feature
     features = ["total_reviews"]
@@ -149,6 +171,17 @@ def run_1d_fit_to_chance(
         ylabel = "review multiplier"
         ylim = 700
 
+    if test_df is None:
+        X_test = None
+        y_new_target_test = None
+    else:
+        X_test = test_df[features]
+        y_test = test_df[target]
+        if chance_target == "review_chance":
+            y_new_target_test = get_review_chance(X_test, y_test)
+        else:
+            y_new_target_test = get_review_multiplier(X_test, y_test)
+
     model = fit_linear_model(
         X,
         y_new_target,
@@ -159,6 +192,8 @@ def run_1d_fit_to_chance(
         apply_mapie=apply_mapie,
         apply_log_to_target=False,
         specific_base_estimator_name=specific_base_estimator_name,
+        X_test=X_test,
+        y_test=y_new_target_test,
     )
 
     check_test_apps(model, features, transform_output=True, inverse_func=inverse_func)

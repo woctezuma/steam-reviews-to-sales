@@ -1,5 +1,5 @@
 import numpy as np
-from mapie.estimators import MapieRegressor
+from mapie.regression import MapieRegressor
 from sklearn import linear_model, pipeline, preprocessing
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.ensemble import GradientBoostingRegressor
@@ -18,10 +18,18 @@ def fit_linear_model(
     apply_log_to_target=False,
     ransac_fraction=0.1,
     verbose=True,
+    apply_log_to_input=False,
+    X_test=None,
+    y_test=None,
 ):
     # Reference: https://scikit-learn.org/stable/supervised_learning.html
 
-    if apply_train_test_split:
+    if (X_test is None) != (y_test is None):
+        raise ValueError("X_test and y_test must be provided together")
+
+    if X_test is not None:
+        X_train, y_train = X, y
+    elif apply_train_test_split:
         X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=0)
     else:
         X_train = X
@@ -57,13 +65,14 @@ def fit_linear_model(
     if verbose:
         print(base_estimator)
 
-    ransac_estimator = linear_model.RANSACRegressor(
-        base_estimator=base_estimator,
-        min_samples=int(ransac_fraction * X.shape[0]),
-        max_trials=1e3,
-    )
-
-    estimator = ransac_estimator if apply_ransac else base_estimator
+    if apply_ransac:
+        estimator = linear_model.RANSACRegressor(
+            estimator=base_estimator,
+            min_samples=max(1, int(ransac_fraction * X.shape[0])),
+            max_trials=1000,
+        )
+    else:
+        estimator = base_estimator
 
     if apply_log_to_target:
         estimator = TransformedTargetRegressor(
@@ -72,7 +81,12 @@ def fit_linear_model(
             inverse_func=np.expm1,
         )
 
-    pipe = pipeline.make_pipeline(scaler, estimator)
+    steps = (
+        [log_scaler, scaler, estimator]
+        if apply_log_to_input
+        else [scaler, estimator]
+    )
+    pipe = pipeline.make_pipeline(*steps)
 
     model = MapieRegressor(pipe) if apply_mapie else pipe
 

@@ -4,13 +4,14 @@ This repository contains Python code to study the relationship between review nu
 
 ## Requirements
 
-- Install the latest version of [Python 3.X][python-download].
+- Install [Python 3.11][python-download]. This is the version used in CI.
 - Install the required packages:
 
 ```bash
 pip install -r requirements.txt
-pip install git+https://github.com/google/pwlfit.git
 ```
+
+The fitting entry point uses a held-out test set, and outlier detection is fitted on the training data only. Plotting backends are selected by Matplotlib; set `MPLBACKEND=Qt5Agg` and install PyQt5 separately if you want the Qt backend.
 
 [python-download]: <https://www.python.org/downloads/>
 
@@ -34,6 +35,15 @@ python analyze_data.py
 
 ```bash
 python fit_model.py
+```
+
+## Tests
+
+The test suite is offline and does not query Steam or open plots:
+
+```bash
+pip install -r requirements-dev.txt
+pytest
 ```
 
 ## References
