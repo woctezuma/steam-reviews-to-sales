@@ -5,6 +5,6 @@ scikit-learn==1.4.2
 tidfit==0.3.2
 seaborn==0.13.2
 mapie==0.8.6
-requests==2.32.3
+requests==2.33.0
 scipy==1.13.1
 pwlfit @ git+https://github.com/google/pwlfit.git@5893d1cde85198fe654da7a46994935ab9eb2cf4
