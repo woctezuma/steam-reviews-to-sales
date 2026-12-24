@@ -1,3 +1,5 @@
+import time
+
 import requests
 
 from utils.time_utils import get_target_date_as_timestamp
@@ -29,13 +31,30 @@ def get_request_params(target_timestamp=None, verbose=True):
     return params
 
 
-def download_review_stats(app_id, target_timestamp=None, verbose=True):
+def download_review_stats(
+    app_id,
+    target_timestamp=None,
+    verbose=True,
+    timeout=30,
+    max_retries=3,
+):
     url = get_steam_api_url(app_id)
     params = get_request_params(target_timestamp, verbose=verbose)
+    result = None
 
-    response = requests.get(url, params=params)
+    for attempt in range(max_retries + 1):
+        try:
+            response = requests.get(url, params=params, timeout=timeout)
+            if response.ok:
+                result = response.json()
+                break
+            if response.status_code not in (429, 500, 502, 503, 504):
+                break
+        except (requests.RequestException, ValueError):
+            pass
 
-    result = response.json() if response.ok else None
+        if attempt < max_retries:
+            time.sleep(2**attempt)
 
     if verbose:
         print(result)

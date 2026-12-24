@@ -1,5 +1,5 @@
-import matplotlib
 import seaborn as sns
+from sklearn.model_selection import train_test_split
 
 from analyze_data import (
     load_aggregated_data_as_df,
@@ -11,12 +11,10 @@ from utils.reviews_utils import unify_descriptions
 
 
 def main():
-    matplotlib.use("Qt5Agg")
-
     # Reference: https://seaborn.pydata.org/tutorial/color_palettes.html#qualitative-color-palettes
     sns.set_palette(sns.color_palette("colorblind"))
 
-    apply_train_test_split = False
+    apply_train_test_split = True
     fit_intercept = True
     specific_base_estimator_name = ""
     standardize_input = False
@@ -55,8 +53,15 @@ def main():
     df = df[df["total_reviews"] >= threshold_num_reviews]
 
     # Filter out outliers (based on LocalOutlierFactor)
-    is_inlier = detect_outliers(df, metric=outlier_metric, verbose=verbose)
-    df = df[is_inlier]
+    if apply_train_test_split:
+        train_df, test_df = train_test_split(df, random_state=0)
+    else:
+        train_df, test_df = df, df
+
+    is_inlier = detect_outliers(train_df, metric=outlier_metric, verbose=verbose)
+    df = train_df[is_inlier]
+    if not apply_train_test_split:
+        test_df = df
 
     run_1d_fit_to_chance(
         df,
@@ -66,6 +71,7 @@ def main():
         apply_mapie=apply_mapie,
         chance_target=chance_target,
         verbose=verbose,
+        test_df=test_df,
     )
 
     if verbose:
@@ -86,6 +92,7 @@ def main():
         features=["total_reviews"],
         target_name="sales",
         verbose=verbose,
+        test_df=test_df,
     )
 
     run_2d_fit(
@@ -100,6 +107,7 @@ def main():
         features=["total_positive", "total_negative"],
         target_name="sales",
         verbose=verbose,
+        test_df=test_df,
     )
 
     return True

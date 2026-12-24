@@ -1,4 +1,3 @@
-import matplotlib
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -79,7 +78,6 @@ def get_arrays_from(df, num_features=1):
 
 
 def main():
-    matplotlib.use("Qt5Agg")
     sns.set_palette(sns.color_palette("colorblind"))
     review_score_descriptions = get_review_score_descriptions()
 

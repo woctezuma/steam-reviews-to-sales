@@ -1,8 +1,10 @@
-matplotlib
-numpy
-pandas
-scikit-learn
-tidfit
-PyQt5
-seaborn
-mapie
+matplotlib==3.8.4
+numpy==1.26.4
+pandas==2.2.2
+scikit-learn==1.4.2
+tidfit==0.3.2
+seaborn==0.13.2
+mapie==0.8.6
+requests==2.32.3
+scipy==1.13.1
+pwlfit @ git+https://github.com/google/pwlfit.git@5893d1cde85198fe654da7a46994935ab9eb2cf4
