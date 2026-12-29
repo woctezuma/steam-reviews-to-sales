@@ -43,6 +43,8 @@ def download_review_stats(
     result = None
 
     for attempt in range(max_retries + 1):
+        retry_delay = 2**attempt
+
         try:
             response = requests.get(url, params=params, timeout=timeout)
             if response.ok:
@@ -50,11 +52,15 @@ def download_review_stats(
                 break
             if response.status_code not in (429, 500, 502, 503, 504):
                 break
+            try:
+                retry_delay = max(0.0, float(response.headers.get("Retry-After", "")))
+            except ValueError:
+                pass
         except (requests.RequestException, ValueError):
             pass
 
         if attempt < max_retries:
-            time.sleep(2**attempt)
+            time.sleep(retry_delay)
 
     if verbose:
         print(result)
@@ -64,7 +70,7 @@ def download_review_stats(
 
 def get_review_score_descriptions():
     review_score_descriptions = {
-        0: "(No|[1-9]) user reviews",
+        0: "(No|[0-9]+) user reviews",
         1: "Overwhelmingly Negative",
         2: "Very Negative",
         3: "Negative",
@@ -83,8 +89,7 @@ def unify_descriptions(df):
     review_score_descriptions = get_review_score_descriptions()
 
     df = df.replace(
-        {"review_score_desc": review_score_descriptions[0]},
-        {"review_score_desc": review_score_descriptions[0]},
+        {"review_score_desc": {review_score_descriptions[0]: "Few user reviews"}},
         regex=True,
     )
 

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def get_target_date():
@@ -10,7 +10,7 @@ def get_date_format():
 
 
 def get_today_as_datetime():
-    return datetime.now()
+    return datetime.now(timezone.utc)
 
 
 def get_target_date_as_datetime(target_date=None, date_format=None):
@@ -20,7 +20,9 @@ def get_target_date_as_datetime(target_date=None, date_format=None):
     if date_format is None:
         date_format = get_date_format()
 
-    target_datetime = datetime.strptime(target_date, date_format)
+    target_datetime = datetime.strptime(target_date, date_format).replace(
+        tzinfo=timezone.utc
+    )
 
     return target_datetime
 

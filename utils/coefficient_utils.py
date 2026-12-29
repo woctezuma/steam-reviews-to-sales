@@ -4,7 +4,7 @@ from matplotlib import pyplot as plt
 from sklearn.model_selection import RepeatedKFold, cross_validate
 
 
-def get_estimator_coefs_for_cv(est, cv_model):
+def get_estimator_coefs_for_cv(est):
     estimator_name = list(cv_model["estimator"][0].named_steps.keys())[-1]
 
     try:
@@ -34,7 +34,7 @@ def cross_validate_model(model, X, y):
         # Caveat: this function is only for linear regression models with slopes/coefficients to interpret!
         coefs = pd.DataFrame(
             [
-                get_estimator_coefs_for_cv(est, cv_model) * scales
+                get_estimator_coefs_for_cv(est) * scales
                 for est in cv_model["estimator"]
             ],
             columns=X.columns,

@@ -63,10 +63,15 @@ def benchmark_models(
             return p[0] * x_train + p[1] - y_train
 
     else:
-        x0 = 1
+        x0 = [1]
 
         def f(p, x_train, y_train):
             return p[0] * x_train - y_train
+
+    def line_predictions(least_squares_result):
+        if fit_intercept:
+            return least_squares_result.x[0] * X + least_squares_result.x[1]
+        return least_squares_result.x[0] * X
 
     est_reg = linear_model.LinearRegression(fit_intercept=fit_intercept)
     est_svm = svm.LinearSVR(fit_intercept=fit_intercept)
@@ -76,19 +81,6 @@ def benchmark_models(
         X.squeeze(),
         y,
     )  # same as LinearRegression (necessarily with intercept)
-    res_lsq = least_squares(
-        f,
-        x0=x0,
-        loss="linear",
-        args=(X.squeeze(), y),
-    )  # same as LinearRegression
-    res_robust = least_squares(
-        f,
-        x0=x0,
-        loss="soft_l1",
-        f_scale=0.1,
-        args=(X.squeeze(), y),
-    )  # roughly the same as Huber
     res_huber = least_squares(
         f,
         x0=x0,
@@ -126,7 +118,7 @@ def benchmark_models(
 
     _ = ax.plot(
         X,
-        res_cauchy.x[0] * X + res_cauchy.x[1],
+        line_predictions(res_cauchy),
         "orange",
         label=f"SciPy (cauchy {res_cauchy.x[0]:.0f})",
     )
@@ -140,7 +132,7 @@ def benchmark_models(
 
     _ = ax.plot(
         X,
-        res_huber.x[0] * X + res_huber.x[1],
+        line_predictions(res_huber),
         "red",
         label=f"SciPy (huber {res_huber.x[0]:.0f})",
     )
@@ -154,7 +146,7 @@ def benchmark_models(
 
     _ = ax.plot(
         X,
-        res_arctan.x[0] * X + res_arctan.x[1],
+        line_predictions(res_arctan),
         "yellow",
         label=f"SciPy (arctan {res_arctan.x[0]:.0f})",
     )

@@ -40,9 +40,10 @@ def test_output_dict_round_trip_leaves_no_temporary_file(tmp_path, monkeypatch):
 
 
 class FakeResponse:
-    def __init__(self, status_code, payload=None):
+    def __init__(self, status_code, payload=None, headers=None):
         self.status_code = status_code
         self.payload = payload
+        self.headers = headers or {}
 
     @property
     def ok(self):
@@ -98,3 +99,29 @@ def test_download_review_stats_does_not_retry_client_errors(monkeypatch):
 
     assert result is None
     assert len(calls) == 1
+
+
+def test_download_review_stats_respects_retry_after(monkeypatch):
+    responses = iter(
+        [
+            FakeResponse(429, headers={"Retry-After": "7"}),
+            FakeResponse(200, {"query_summary": make_query_summary()}),
+        ]
+    )
+    sleeps = []
+
+    def fake_get(url, params, timeout):
+        return next(responses)
+
+    monkeypatch.setattr(reviews_utils.requests, "get", fake_get)
+    monkeypatch.setattr(reviews_utils.time, "sleep", lambda duration: sleeps.append(duration))
+
+    result = reviews_utils.download_review_stats(
+        10,
+        target_timestamp=1,
+        verbose=False,
+        max_retries=1,
+    )
+
+    assert result == {"query_summary": make_query_summary()}
+    assert sleeps == [7.0]
