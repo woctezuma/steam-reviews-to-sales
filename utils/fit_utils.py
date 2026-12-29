@@ -14,6 +14,9 @@ from utils.transform_utils import (
     invert_review_multiplier,
 )
 
+REVIEW_CHANCE_YLIM = 0.09
+REVIEW_MULTIPLIER_YLIM = 700
+
 
 def run_1d_fit(
     df,
@@ -164,12 +167,12 @@ def run_1d_fit_to_chance(
         y_new_target = get_review_chance(X, y)
         inverse_func = invert_review_chance
         ylabel = "chance to write a review"
-        ylim = 0.09
+        ylim = REVIEW_CHANCE_YLIM
     else:
         y_new_target = get_review_multiplier(X, y)
         inverse_func = invert_review_multiplier
         ylabel = "review multiplier"
-        ylim = 700
+        ylim = REVIEW_MULTIPLIER_YLIM
 
     if test_df is None:
         X_test = None

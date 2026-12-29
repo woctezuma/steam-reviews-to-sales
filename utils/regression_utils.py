@@ -43,7 +43,6 @@ def fit_linear_model(
     )
 
     log_scaler = preprocessing.FunctionTransformer(func=np.log1p, validate=True)
-    poly_scaler = preprocessing.PolynomialFeatures(degree=3, include_bias=False)
 
     if specific_base_estimator_name == "linear":
         base_estimator = linear_model.LinearRegression(fit_intercept=fit_intercept)
@@ -96,6 +95,7 @@ def fit_linear_model(
     score_test = model.score(X_test, y_test)
 
     print(f"[training] R²: {score_train}")
-    print(f"[test] R²: {score_test}")
+    if X_test is not X_train:
+        print(f"[test] R²: {score_test}")
 
     return model

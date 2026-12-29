@@ -106,7 +106,7 @@ def download_data(app_ids, verbose=True):
 
 def main():
     app_ids = load_app_ids()
-    data = download_data(app_ids, verbose=False)
+    download_data(app_ids, verbose=False)
 
     return True
 

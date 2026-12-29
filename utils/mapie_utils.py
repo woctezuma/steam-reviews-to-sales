@@ -44,8 +44,8 @@ def get_prediction_bounds(ypred, ystd, required_to_be_positive=True):
     if required_to_be_positive:
         machine_epsilon = np.finfo(float).eps
 
-        p_lower = max(machine_epsilon, p_lower)
-        p_upper = max(machine_epsilon, p_upper)
+        p_lower = np.maximum(machine_epsilon, p_lower)
+        p_upper = np.maximum(machine_epsilon, p_upper)
 
     return p_lower, p_upper
 
@@ -57,7 +57,7 @@ def invert_prediction_bounds(X, p_lower, p_upper, inverse_func=None):
     inv_p_lower = inverse_func(X, p_lower)
     inv_p_upper = inverse_func(X, p_upper)
 
-    p_lower = min(inv_p_lower, inv_p_upper)
-    p_upper = max(inv_p_lower, inv_p_upper)
+    p_lower = np.minimum(inv_p_lower, inv_p_upper)
+    p_upper = np.maximum(inv_p_lower, inv_p_upper)
 
     return p_lower, p_upper
